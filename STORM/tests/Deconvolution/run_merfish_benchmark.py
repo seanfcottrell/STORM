@@ -1,28 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-STORM deconvolution of the MERFISH spots of the Li et al. benchmark
-(https://github.com/leihouyeung/STdeconv_benchmark), rebuilt with their ground truth by
-build_merfish_benchmark.py: squares of 100 or 50 micrometers, six cell types, 135 genes.
-As in the benchmark there is no scRNA-seq reference; the annotated MERFISH cells are the
-reference.
 
-  pooled (default)     the spots of the 12 slices together, all cells of the animal as the reference
-  --bregma-index i     one slice (0-11, ascending Bregma): its spots, and its cells as the reference
-
-The pipeline is that of tests/MERFISH_Deconvolution.py: 2,000 pseudo-spots of 2-15 cells and
-at most 3 types, joint embedding, mutual-nearest-neighbor and spatial graph, gene graph, the
-fit, and a kNN read-out from the pseudo-spots.  The defaults are the reported configuration:
-gamma 0.25, rank 30, 30 iterations, gene graph at full weight, 20 neighbors in the read-out,
-seed 2.  The spatial radius is 1.5 times the bin size, which joins each square to its 8
-neighbors.
-
-    python run_merfish_benchmark.py --data <folder> --out <folder> --bin 100 [--bregma-index 0]
-
-writes <out>/STORM_<bin>um[_slice<i>]_seed<S>.csv (spots x cell types) and
-<out>/run_<bin>um[_slice<i>]_seed<S>.json with the settings and the scores of the benchmark's
-metric.
-"""
 import argparse, json, os, sys, time
 
 import numpy as np
