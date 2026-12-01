@@ -18,7 +18,7 @@ alpha        = 0.1
 ppi_topk     = 650
 
 section_ids = ['E10_5_E1S1_MOSTA', 'E11_5_E1S1_MOSTA', 'E12_5_E1S1_MOSTA']
-ppi_csv     = '/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/ppi_genes.csv'
+ppi_csv     = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ppi_genes_string_v12.0_sp9606_s400.csv.gz")
 scratch_dir = '/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/adatas_with_domains/'
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -37,7 +37,7 @@ storm.build_slices()
 storm.run_paste(alpha=alpha)
 storm.build_spatial_graph_multislice_integration(radius_intra=radius_intra, radius_inter=radius_inter)
 storm.build_gene_graph(ppi_csv, score_threshold=ppi_topk)
-storm.fit(rank=core_rank, gamma=gamma1, iters=35)
+storm.fit(rank=core_rank, gamma=gamma1, iters=35, gene_weight=1.0)
 storm.attach_embeddings(key="X_STORM")
 
 # ----------------------------- CLUSTERING + PLOT -------------------------------
