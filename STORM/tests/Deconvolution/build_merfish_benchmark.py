@@ -1,32 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-The MERFISH spots of the Li et al. benchmark, rebuilt from the cells, with their ground truth.
 
-The benchmark publishes the spot counts and locations (Zenodo 10.5281/zenodo.7674290,
-simMERFISH_{100,50,20}_st_{count,location}.csv) but not the cell-type shares.  They follow
-from the cells of the original study (Moffitt et al. 2018, Dryad doi:10.5061/dryad.8t8s248):
-
-  animal      Animal_ID 2 (female, naive), its 12 Bregma slices
-  cells       Ambiguous, Ependymal and Pericytes are removed before binning
-  grid        per slice, squares of the bin size from the smallest X and Y of the kept cells;
-              a spot is named by the lower-left corner of its square
-  genes       the 135 genes of the benchmark's files; spot expression = sum over its cells
-  truth       share of each of six types among the cells of the square: Astrocyte,
-              Endothelial (1-3), Excitatory, Inhibitory, Microglia, OD (mature + immature)
-
-Check built in: the rebuilt expression of every benchmark spot must equal the benchmark's
-count file (the script stops otherwise), so the cells of each spot, and with them the
-shares, are the benchmark's.
-
-    python build_merfish_benchmark.py --data <folder> [--sizes 100 50]
-
-reads <folder>/Moffitt_and_Bambah-Mukku_et_al_merfish_all_cells.csv and
-<folder>/simMERFISH_<size>_st_{count,location}.csv and writes, into <folder>,
-merfish_bench_<size>um.h5ad (spots in the benchmark's order; obsm spatial = the benchmark's
-locations, obsm Y_true, uns Y_true_celltypes, obs Bregma), truth_<size>um.csv, and
-merfish_reference.h5ad (the kept cells of animal 2 x 135 genes: the single-cell reference).
-"""
 import argparse, os, sys
 
 import anndata as ad
