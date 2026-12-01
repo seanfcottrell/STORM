@@ -1,29 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-The scoring of the spatial deconvolution benchmark of Li et al. (Nat. Commun. 2023,
-https://github.com/leihouyeung/STdeconv_benchmark), ported line by line from
-`evaluation & visualization/metrics.R::benchmark_performance`.
 
-    benchmark_performance(pred, truth)      pred, truth: spots x cell types, same order
-
-returns, as the R function does:
-
-  JSD        the MEDIAN over spots of the Jensen-Shannon divergence (log base 2) between the
-             predicted and the true composition of the spot, each divided by its own sum
-             (philentropy::JSD(unit = "log2", est.prob = "empirical")); a spot whose true
-             composition sums to zero scores 1; rounded to 5 decimals
-  RMSE       per cell type: sqrt(mean over spots of the squared error), on the values as given
-  Sum_RMSE   "total_RMSE" of the paper's tables: sqrt(sum of all squared errors / (spots x types))
-  corr       Pearson correlation of all entries (cor.test(pred, truth))
-
-The benchmark compares rows by POSITION, after putting the columns of the prediction in the
-order of the ground truth.  `score_table` does the same for a folder of prediction files.
-
-With the seqFISH+ ground truth of prepare_seqfish_truth.py this port reproduces the scores the
-paper published for the 16 methods whose predictions are in the benchmark repository (same
-ranking; median JSD equal to four decimals for 12 of them, total RMSE within 0.0013 for all).
-"""
 import numpy as np
 import pandas as pd
 
