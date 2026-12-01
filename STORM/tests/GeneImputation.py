@@ -58,7 +58,7 @@ TARGET_SUM_DEFAULT = 1e4
 device = "cpu"
 dtype = torch.float64
 
-ppi_csv = "/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/ppi_genes.csv"
+ppi_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ppi_genes_string_v12.0_sp9606_s400.csv.gz")
 CT_KEY = "level1class"
 
 # ----------------------------- HELPERS ----------------------------------------
@@ -237,7 +237,7 @@ def run_one_fold(fold_id: int, holdout_genes: pd.Index):
 
     storm.build_slices_singlecell_reference_integration()
     storm.build_gene_graph(ppi_csv, score_threshold=ppi_topk)
-    storm.fit(rank=core_rank, gamma=gamma1, iters=30)
+    storm.fit(rank=core_rank, gamma=gamma1, iters=30, gene_weight=1.0)
     storm.attach_embeddings(key="X_parafac2")
 
     adata_st = storm.adatas_aligned[0]
