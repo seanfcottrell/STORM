@@ -1,23 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-STORM deconvolution of the seqFISH+ dataset of the Li et al. benchmark
-(https://github.com/leihouyeung/STdeconv_benchmark; data from Zenodo 10.5281/zenodo.7674290):
-71 spots x 10,000 genes, single-cell reference of 1,691 cells in six types, read from the
-benchmark's own files with gene names matched exactly, as its method scripts do.
 
-The pipeline is that of tests/MERFISH_Deconvolution.py: 2,000 pseudo-spots drawn from the
-reference, joint embedding, mutual-nearest-neighbor and spatial graph, gene graph, the fit,
-and a kNN read-out from the pseudo-spots.  The defaults are the reported configuration:
-gamma 0.25, rank 30, 30 iterations, gene graph at full weight, 20 neighbors in the read-out,
-seed 2.  The spots are a 500-unit square grid, so the spatial radius of 750 joins each spot
-to its 8 neighbors.
-
-    python run_seqfish.py --data <folder> --out <folder>
-
-writes <out>/STORM_seqfish_seed<S>.csv (spots in the benchmark's order x cell types) and
-<out>/run_seqfish_seed<S>.json with the settings and the scores of the benchmark's metric.
-"""
 import argparse, json, os, sys, time
 
 import numpy as np
