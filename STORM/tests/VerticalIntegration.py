@@ -17,7 +17,7 @@ from STORM.Metrics import (clustering_ari, f1_lisi)
 
 # ----------------------------- CONFIG ------------------------------------------
 section_ids = ['151673', '151674', '151675', '151676']
-ppi_csv   = '/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/ppi_genes.csv'
+ppi_csv   = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ppi_genes_string_v12.0_sp9606_s400.csv.gz")
 paths = [f'/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/SpatialTranscriptomics/{sid}.h5ad'
          for sid in section_ids]
 
