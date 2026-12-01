@@ -18,7 +18,7 @@ alpha        = 0.1
 ppi_topk     = 650
 
 section_ids = ['mouse_anterior', 'mouse_posterior']
-ppi_csv     = '/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/ppi_genes.csv'
+ppi_csv     = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ppi_genes_string_v12.0_sp9606_s400.csv.gz")
 data_dir    = '/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/10.Mouse_Brain_Merge_Anterior_Posterior_Section_2/'
 
 device = "cpu"
@@ -37,7 +37,7 @@ storm.build_slices()
 storm.run_paste(alpha=alpha)
 storm.build_spatial_graph_multislice_integration(radius_intra=150, radius_inter=radius_inter)
 storm.build_gene_graph(ppi_csv, score_threshold=ppi_topk)
-storm.fit(rank=core_rank, gamma=gamma1, iters=30)
+storm.fit(rank=core_rank, gamma=gamma1, iters=30, gene_weight=1.0)
 storm.attach_embeddings(key="X_STORM")
 
 # ----------------------------- CLUSTERING -------------------------------------
