@@ -38,6 +38,7 @@ from STORM.GraphConstructions import (
     _intra_adj_from_coords,
 )
 from STORM.fit_STORM import fit_STORM
+from STORM.fit_STORM_fast import fit_STORM as fit_STORM_fast
 
 try:
     import paste as pst
@@ -401,15 +402,32 @@ class STORM:
         iters: int = 50,
         rho: float = 1.0,
         tol: float = 1e-5,
+        gene_weight: float = 0.3,
+        solver: str = "standard",
     ) -> "STORM":
+        """
+        gene_weight : weight of the gene graph relative to the spatial graph. The gene
+            Laplacian is multiplied by it before the fit, so the gene term of the
+            objective has weight gamma * gene_weight and the spatial term keeps gamma.
+            1.0 gives both graphs the same weight.
+        solver : "standard" (fit_STORM.py) or "fast" (fit_STORM_fast.py). The fast
+            solver fits the same model; on a GPU it solves the Y-step one block of
+            gene-graph components at a time, which lowers the peak memory, and it stops
+            the inner conjugate gradient at a looser tolerance. Constructing STORM with
+            dtype=torch.float32 lowers the memory and the run time further.
+        """
         if self.Ls_torch is None or self.Lg_torch is None:
             raise RuntimeError("Build spatial and gene graphs before calling fit().")
         if not self.X_list:
             raise RuntimeError("Build tensor slices before calling fit().")
-        self.Q_list, self.H, self.B, self.w_list, self.Y = fit_STORM(
-            self.X_list,
-            self.Lg_torch,
-            self.Ls_torch,
+        if gene_weight < 0:
+            raise ValueError("gene_weight must not be negative.")
+        if solver not in ("standard", "fast"):
+            raise ValueError("solver must be 'standard' or 'fast'.")
+        Lg = self.Lg_torch
+        if gene_weight != 1.0:
+            Lg = (self.Lg_torch.coalesce() * float(gene_weight)).coalesce()
+        kwargs = dict(
             rank=rank,
             gamma=gamma,
             iters=iters,
@@ -419,6 +437,15 @@ class STORM:
             dtype=self.dtype,
             seed=self.seed,
         )
+        if solver == "fast":
+            # nonneg_B=False: no sign constraint on B or on the slice weights, as in the standard solver
+            self.Q_list, self.H, self.B, self.w_list, self.Y = fit_STORM_fast(
+                self.X_list, Lg, self.Ls_torch, nonneg_B=False, **kwargs
+            )
+        else:
+            self.Q_list, self.H, self.B, self.w_list, self.Y = fit_STORM(
+                self.X_list, Lg, self.Ls_torch, **kwargs
+            )
         return self
 
     # -----------------------------------------------------------------------
