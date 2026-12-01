@@ -30,7 +30,7 @@ POWER                   = 2
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 dtype  = torch.float64
 
-ppi_csv = "/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/ppi_genes.csv"
+ppi_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ppi_genes_string_v12.0_sp9606_s400.csv.gz")
 ST_PATH = "/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/4.Human_Lymph_Node/ST.h5ad"
 SC_PATH = "/mnt/home/cottre61/GFP-GAT/STAGATE_pyG/PARAFAC2/4.Human_Lymph_Node/scRNA.h5ad"
 
@@ -64,7 +64,7 @@ storm.build_spatial_graph_singlecell_reference_integration(
 storm.preprocess_and_align_singlecell_reference_integration(n_top_genes=n_top_genes)
 storm.build_slices_singlecell_reference_integration()
 storm.build_gene_graph(ppi_csv, score_threshold=ppi_topk)
-storm.fit(rank=core_rank, gamma=gamma1, iters=60)
+storm.fit(rank=core_rank, gamma=gamma1, iters=60, gene_weight=1.0)
 storm.attach_embeddings(key="X_STORM")
 
 # ----------------------------- Deconvolution -----------------------------------
